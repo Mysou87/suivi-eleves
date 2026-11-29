@@ -96,5 +96,8 @@ function render() {
   );
 }
 
+// « * » (tous les cours) n'est plus renvoyé par la base : une connexion
+// mémorisée avec cette ancienne valeur doit être refaite.
 const already = rememberedTeacher();
-if (already) open(already);
+if (already === '*') remember(null);
+else if (already) open(already);

@@ -4,7 +4,8 @@
 -- Un collègue entre avec SON mot de passe ; la base répond par son code de
 -- professeur (ex. « NIC »), et la page n'affiche que les cours dont la colonne
 -- `teacher` porte ce code. Le mot de passe de la page « Périodes »
--- (`period_password`) ouvre tous les cours.
+-- (`period_password`) ouvre les cours de Laureline (« LVO ») ; l'admin locale,
+-- elle, montre toujours tous les cours.
 --
 -- Consultation seulement : cette fonction n'écrit rien.
 -- Les mots de passe sont hachés dans `suivi_private` (illisible de l'extérieur,
@@ -35,7 +36,7 @@ begin
   loop
     if crypt(coalesce(p_password, ''), rec.value) = rec.value then
       if rec.key = 'period_password' then
-        return '*';                         -- la professeure : tous les cours
+        return 'LVO';                       -- la professeure : ses cours (l'admin locale montre tout)
       end if;
       return substring(rec.key from 8);     -- 'viewer:NIC' → 'NIC'
     end if;
