@@ -89,6 +89,19 @@ button.link {
   padding: 1rem 0 .5rem;
 }
 
+/* Lien vers l'app Flashcards (connexion partagée) */
+.app-switch {
+  margin-left: auto;
+  padding: .35rem .7rem;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 .tabs {
   display: flex;
   gap: .5rem;

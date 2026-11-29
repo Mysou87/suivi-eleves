@@ -73,6 +73,21 @@ export async function findStudent(db, { firstName, lastName, className }) {
 }
 
 /**
+ * Élève retrouvé par son identifiant (reconnexion automatique, ou connexion
+ * déjà faite dans l'app Flashcards). Un élève désactivé n'est plus reconnu.
+ */
+export async function findStudentById(db, id) {
+  const { data, error } = await db
+    .from('students')
+    .select('id, first_name, last_name, class_name, year_level, is_active')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) return { error: error.message };
+  if (!data || data.is_active === false) return { notFound: true };
+  return { student: data };
+}
+
+/**
  * Marque la connexion d'un élève, pour que l'admin voie sa dernière visite.
  * Best-effort : une erreur (RLS pas encore en place, hors ligne…) ne doit
  * jamais empêcher l'élève de voir son tableau de bord.

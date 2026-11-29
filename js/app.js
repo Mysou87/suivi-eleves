@@ -4,6 +4,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import {
   findStudent,
+  findStudentById,
   loadClasses,
   loadDashboard,
   loadAdvice,
@@ -40,6 +41,28 @@ import {
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = 'suivi-eleve';
+// Clé PARTAGÉE avec l'app Flashcards (même site mysou87.github.io, donc même
+// stockage) : un élève connecté dans l'une est reconnu dans l'autre, et
+// « Quitter » ici le déconnecte aussi là-bas.
+const SHARED_ID_KEY = 'leitner_student_id';
+const TAB_KEY = 'suivi-onglet';
+
+function store(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    /* stockage indisponible (navigation privée) */
+  }
+}
+
+function stored(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
 // Compteurs de démonstration, pour visualiser l'écran sans données réelles :
 // ajouter ?demo=1 à l'adresse.
@@ -66,6 +89,10 @@ const state = {
 // ------------------------------------------------------------------ connexion
 
 async function initLogin() {
+  // Reconnexion automatique : un rechargement de la page (« tirer vers le
+  // bas » sur téléphone) ne doit pas renvoyer à l'écran de connexion.
+  if (await autoLogin()) return;
+
   const select = $('class-name');
   const classes = await loadClasses(db);
   classes.forEach((c) => {
@@ -75,7 +102,7 @@ async function initLogin() {
     select.append(option);
   });
 
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = stored(STORAGE_KEY);
   if (saved) {
     try {
       const { firstName, lastName, className } = JSON.parse(saved);
@@ -83,9 +110,41 @@ async function initLogin() {
       $('last-name').value = lastName || '';
       if (className && classes.includes(className)) select.value = className;
     } catch {
-      localStorage.removeItem(STORAGE_KEY);
+      store(STORAGE_KEY, null);
     }
   }
+}
+
+/**
+ * Retrouve l'élève mémorisé sur cet appareil (ici ou dans l'app Flashcards)
+ * et ouvre directement son tableau de bord. Renvoie true si c'est fait.
+ */
+async function autoLogin() {
+  // Seul l'identifiant partagé compte : le nom mémorisé (STORAGE_KEY) ne sert
+  // qu'à pré-remplir le formulaire. Sinon, « Changer d'élève » dans l'app
+  // Flashcards ne déconnecterait pas vraiment.
+  const id = stored(SHARED_ID_KEY);
+  if (!id) return false;
+
+  $('login-form').hidden = true;
+  $('login-loading').hidden = false;
+
+  const result = await findStudentById(db, id);
+
+  $('login-loading').hidden = true;
+  $('login-form').hidden = false;
+
+  if (!result.student) {
+    // Élève introuvable ou désactivé : on oublie. Simple souci réseau : on
+    // garde le mémo pour la prochaine fois.
+    if (result.notFound) store(SHARED_ID_KEY, null);
+    return false;
+  }
+
+  store(SHARED_ID_KEY, result.student.id);
+  markSeen(db, result.student.id);
+  await openDashboard(result.student);
+  return true;
 }
 
 $('login-form').addEventListener('submit', async (event) => {
@@ -117,13 +176,17 @@ $('login-form').addEventListener('submit', async (event) => {
     return;
   }
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ firstName, lastName, className }));
+  store(STORAGE_KEY, JSON.stringify({ firstName, lastName, className }));
+  store(SHARED_ID_KEY, result.student.id);
   markSeen(db, result.student.id);
   await openDashboard(result.student);
 });
 
 $('logout').addEventListener('click', () => {
-  localStorage.removeItem(STORAGE_KEY);
+  // Déconnecte aussi l'app Flashcards (connexion partagée).
+  store(STORAGE_KEY, null);
+  store(SHARED_ID_KEY, null);
+  store(TAB_KEY, null);
   location.reload();
 });
 
@@ -155,7 +218,11 @@ async function openDashboard(student) {
   $('login').hidden = true;
   $('app').hidden = false;
 
-  state.activeCourseId = state.courses[0]?.id ?? null;
+  // Après un rechargement, on revient sur le cours qui était affiché.
+  const remembered = Number(stored(TAB_KEY));
+  state.activeCourseId = state.courses.some((c) => c.id === remembered)
+    ? remembered
+    : state.courses[0]?.id ?? null;
   renderTabs();
   await renderCourse();
 }
@@ -193,6 +260,7 @@ function renderTabs() {
     button.setAttribute('aria-current', String(course.id === state.activeCourseId));
     button.addEventListener('click', async () => {
       state.activeCourseId = course.id;
+      store(TAB_KEY, String(course.id));
       renderTabs();
       await renderCourse();
     });
