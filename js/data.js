@@ -253,7 +253,7 @@ export async function loadHistory(db, studentId, courseId) {
  * compteurs, le niveau atteint et l'objectif qu'ils se sont fixé.
  */
 export async function loadAdminOverview(db, when = new Date()) {
-  const [coursesRes, countersRes, studentsRes, thresholdsRes, socleRes, targetsRes, enrollmentsRes, loginsRes] =
+  const [coursesRes, countersRes, studentsRes, thresholdsRes, socleRes, targetsRes, enrollmentsRes, loginsRes, snapshotsRes] =
     await Promise.all([
       db.from('suivi_courses').select('*').order('sheet_name'),
       db.from('suivi_counters').select('*'),
@@ -263,10 +263,19 @@ export async function loadAdminOverview(db, when = new Date()) {
       db.from('suivi_targets').select('student_id, course_id, period, target_level'),
       db.from('suivi_enrollments').select('student_id, course_id').eq('is_active', true),
       db.from('suivi_logins').select('student_id, last_seen_at'),
+      db.from('suivi_snapshots').select('*').order('period'),
     ]);
 
   const error = [coursesRes, countersRes, studentsRes].find((r) => r.error)?.error;
   if (error) return { error: error.message };
+
+  // Bulletins figés des périodes précédentes, par élève et par cours.
+  const snapshotsByPair = new Map();
+  (snapshotsRes.data || []).forEach((s) => {
+    const pair = `${s.student_id}|${s.course_id}`;
+    if (!snapshotsByPair.has(pair)) snapshotsByPair.set(pair, []);
+    snapshotsByPair.get(pair).push(s);
+  });
 
   const studentById = new Map((studentsRes.data || []).map((s) => [s.id, s]));
   const targetByPair = new Map(
@@ -296,6 +305,7 @@ export async function loadAdminOverview(db, when = new Date()) {
         student_model: studentFromCounters(counterRow),
         target: targetByPair.get(`${counterRow.student_id}|${course.id}|${period}`) || null,
         lastSeen: lastSeenByStudent.get(counterRow.student_id) || null,
+        snapshots: snapshotsByPair.get(`${counterRow.student_id}|${course.id}`) || [],
       }))
       .filter((r) => r.student)
       .sort((a, b) => a.student.last_name.localeCompare(b.student.last_name));

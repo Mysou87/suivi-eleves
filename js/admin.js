@@ -462,10 +462,14 @@ async function renderOverview() {
       const heading = document.createElement('h3');
       heading.textContent = `${course.sheet_name} — P${period} — seuils de « ${course.course_label} »`;
 
+      // Une colonne par bulletin déjà passé pour ce cours (B1 en P2, B1 et B2 en P3).
+      const pastPeriods = Array.from({ length: Math.max(0, period - 1) }, (_, i) => i + 1);
+
       const table = document.createElement('table');
       table.innerHTML =
         '<thead><tr><th>Élève</th><th>Classe</th>' +
         COUNTERS.map((k) => `<th class="num">${shortLabel(k)}</th>`).join('') +
+        pastPeriods.map((p) => `<th>B${p}</th>`).join('') +
         '<th>Niveau</th><th>Objectif</th><th>Conseil affiché</th><th>Dernière connexion</th><th></th></tr></thead>';
 
       const body = document.createElement('tbody');
@@ -558,6 +562,7 @@ async function renderOverview() {
           `<td>${escape(entry.student.last_name)}, ${escape(entry.student.first_name)}</td>` +
           `<td>${escape(entry.student.class_name || '—')}</td>` +
           COUNTERS.map(counterCell).join('') +
+          pastPeriods.map((p) => bulletinCell(entry.snapshots.find((s) => s.period === p))).join('') +
           `<td><span class="pill ${assessment.level}">${LEVEL_LABELS[assessment.level]}</span></td>` +
           `<td>${entry.target ? LEVEL_LABELS[entry.target] : '—'}</td>` +
           `<td class="advice-cell" title="${escape(adviceText)}"><code>${escape(adviceKeyShown)}</code></td>` +
@@ -582,6 +587,38 @@ async function renderOverview() {
   if (!box.children.length) {
     box.textContent = 'Aucun élève à afficher.';
   }
+}
+
+/**
+ * Cellule d'un bulletin figé : la note en pastille, le détail au survol.
+ * Pas de bulletin (élève arrivé après le figeage) → tiret.
+ */
+function bulletinCell(snapshot) {
+  if (!snapshot) return '<td class="muted">—</td>';
+  const detail = snapshot.detail || {};
+  const lines = [
+    `DL : ${snapshot.dl ?? 0}`,
+    `Quiz : ${snapshot.quiz ?? 0}`,
+    `Validations : ${snapshot.validations ?? 0}` +
+      (detail.missions ? ` (dont ${detail.missions} mission${detail.missions > 1 ? 's' : ''})` : ''),
+    `BEX différentes : ${snapshot.bex_diff ?? 0}`,
+    `Dépassements : ${snapshot.depassements ?? 0}`,
+  ];
+  const passed = (detail.bex || []).filter((b) => b.attempts > 0);
+  if (passed.length) {
+    lines.push(
+      `BEX validées : ${passed.map((b) => b.label + (b.attempts > 1 ? ` (×${b.attempts})` : '')).join(', ')}`
+    );
+  }
+  if (snapshot.target_level) lines.push(`Objectif : ${LEVEL_LABELS[snapshot.target_level]}`);
+  if (detail.socleMissing?.length) lines.push(`Socle manquant : BEX ${detail.socleMissing.join(', ')}`);
+  if (detail.pendingExam) lines.push(`Suspendu à l'examen (${LEVEL_LABELS[detail.pendingExam]})`);
+  if (detail.frozenAt) lines.push(`Figé le ${formatDate(detail.frozenAt)}`);
+
+  return (
+    `<td class="advice-cell" title="${escape(lines.join('\n'))}">` +
+    `<span class="pill ${snapshot.level}">${LEVEL_LABELS[snapshot.level] ?? snapshot.level}</span></td>`
+  );
 }
 
 function shortLabel(key) {
