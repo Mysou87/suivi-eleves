@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Suivi — aperçu des élèves</title>
+  <link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<main id="gate" class="screen">
+  <h1>Aperçu des élèves</h1>
+  <form id="gate-form" autocomplete="off">
+    <label>
+      Mot de passe
+      <input type="password" id="password" required>
+    </label>
+    <button type="submit">Entrer</button>
+    <p id="gate-error" class="error" hidden></p>
+  </form>
+</main>
+
+<main id="viewer" class="screen wide" hidden>
+  <header class="topbar">
+    <h1>Suivi des élèves</h1>
+    <button type="button" id="logout" class="link">se déconnecter</button>
+  </header>
+
+  <section class="card">
+    <p class="muted small">
+      Consultation seulement. Les chiffres sont ceux du dernier import du classeur de cotes.
+      Couleurs : vert = à jour, rouge = en retard par rapport au rythme de la période.
+      Survole une pastille de bulletin ou un conseil pour voir le détail.
+    </p>
+    <div class="filters">
+      <label>
+        Cours
+        <select id="course-filter"></select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="only-behind">
+        Seulement les élèves en difficulté
+      </label>
+    </div>
+    <div id="overview">Chargement…</div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="js/apercu.js"></script>
+</body>
+</html>
