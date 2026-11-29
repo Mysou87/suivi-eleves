@@ -322,6 +322,31 @@ export async function loadAdminOverview(db, when = new Date()) {
   return { courses };
 }
 
+/**
+ * Fraicheur des données : date d'enregistrement du classeur le plus récent
+ * déjà importé, et quand il a été envoyé. L'import automatique n'envoie rien
+ * tant que le classeur ne change pas : c'est donc bien l'état des données.
+ */
+export async function loadFreshness(db) {
+  const { data, error } = await db
+    .from('suivi_imports')
+    .select('imported_at, summary')
+    .order('imported_at', { ascending: false })
+    .limit(20);
+  if (error || !data?.length) return null;
+
+  const stamped = data
+    .map((row) => ({ importedAt: row.imported_at, savedAt: row.summary?.file_modified_at || null }))
+    .filter((row) => row.savedAt && !Number.isNaN(Date.parse(row.savedAt)))
+    .sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt));
+  if (!stamped.length) return { importedAt: data[0].imported_at, savedAt: null };
+
+  // Le même classeur peut avoir été envoyé plusieurs fois : on garde le 1er envoi.
+  const newest = stamped.filter((r) => r.savedAt === stamped[0].savedAt);
+  const firstSent = newest.map((r) => r.importedAt).sort()[0];
+  return { savedAt: stamped[0].savedAt, importedAt: firstSent };
+}
+
 /** bulletins figés, consultables par l'élève */
 export async function loadSnapshots(db, studentId, courseId) {
   const { data } = await db

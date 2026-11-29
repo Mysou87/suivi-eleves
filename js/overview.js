@@ -202,6 +202,16 @@ function shortLabel(key) {
   return { dl: 'DL', quiz: 'Quiz', validations: 'Valid.', bexDiff: 'BEX', depassements: 'Dép.' }[key];
 }
 
+/** « Données du classeur enregistré aujourd'hui à 13:33 (envoyé à 13:42). » */
+export function freshnessText(freshness) {
+  if (!freshness) return 'Date de la dernière mise à jour inconnue.';
+  if (!freshness.savedAt) return `Dernière mise à jour ${formatWhen(freshness.importedAt)}.`;
+  return (
+    `Données du classeur enregistré ${formatWhen(freshness.savedAt)} ` +
+    `(mis en ligne ${formatWhen(freshness.importedAt)}).`
+  );
+}
+
 // ----------------------------------------------------------------- utilitaires
 
 /**

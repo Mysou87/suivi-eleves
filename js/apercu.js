@@ -6,9 +6,9 @@
 // Rien n'est écrit : la clé anon publiée suffit pour lire.
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { loadAdminOverview, loadAdvice } from './data.js';
+import { loadAdminOverview, loadAdvice, loadFreshness } from './data.js';
 import { DEFAULT_ADVICE } from './rules.js';
-import { renderCourses } from './overview.js';
+import { renderCourses, freshnessText } from './overview.js';
 
 const $ = (id) => document.getElementById(id);
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -65,7 +65,12 @@ async function open(teacher) {
   $('gate').hidden = true;
   $('viewer').hidden = false;
 
-  const [overview, advice] = await Promise.all([loadAdminOverview(db), loadAdvice(db)]);
+  const [overview, advice, freshness] = await Promise.all([
+    loadAdminOverview(db),
+    loadAdvice(db),
+    loadFreshness(db),
+  ]);
+  $('freshness').textContent = freshnessText(freshness);
   if (overview.error) {
     $('overview').textContent = `Lecture impossible : ${overview.error}`;
     return;

@@ -62,6 +62,8 @@ td.num.late { background: #fbeae5; color: #a33f2a; }
 
 .flag { color: var(--warn); font-size: .8rem; }
 
+.freshness { font-size: .9rem; margin: 0 0 .75rem; }
+
 .advice-cell { cursor: help; }
 .advice-cell code { font-size: .8rem; color: var(--muted); }
 

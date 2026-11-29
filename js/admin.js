@@ -11,9 +11,9 @@ import {
 } from './config.js';
 import { parseWorkbook } from './parser.js';
 import { syncWorkbook } from './sync.js';
-import { loadAdminOverview, loadAdvice } from './data.js';
+import { loadAdminOverview, loadAdvice, loadFreshness } from './data.js';
 import { countersAt, DEFAULT_ADVICE, ADVICE_ORDER, ADVICE_CONDITIONS } from './rules.js';
-import { renderCourses, formatWhen, escape } from './overview.js';
+import { renderCourses, freshnessText, formatWhen, escape } from './overview.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { parsed: null, fileName: null, overview: null, advice: null };
@@ -381,7 +381,12 @@ async function renderOverview() {
   const box = $('overview');
   if (!state.overview) {
     box.textContent = 'Chargement…';
-    const [overview, advice] = await Promise.all([loadAdminOverview(db), loadAdvice(db)]);
+    const [overview, advice, freshness] = await Promise.all([
+      loadAdminOverview(db),
+      loadAdvice(db),
+      loadFreshness(db),
+    ]);
+    $('freshness').textContent = freshnessText(freshness);
     state.overview = overview;
     state.advice = { ...DEFAULT_ADVICE, ...advice };
     const select = $('course-filter');
