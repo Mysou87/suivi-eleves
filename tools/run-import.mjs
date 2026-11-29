@@ -163,9 +163,27 @@ export async function writeClient() {
 }
 
 /** Envoi vers Supabase d'un classeur déjà lu. */
-export async function syncParsed(parsed, fileName, fileModifiedAt = null) {
+export async function syncParsed(parsed, fileName, fileModifiedAt = null, source = 'manuel') {
   const db = await writeClient();
-  return syncWorkbook(db, parsed, { fileName, source: 'manuel', fileModifiedAt });
+  return syncWorkbook(db, parsed, { fileName, source, fileModifiedAt });
+}
+
+/**
+ * Date d'enregistrement du classeur le plus récent déjà importé (depuis
+ * n'importe quel poste), ou null. Même logique que l'avertissement de l'admin :
+ * on compare des dates d'ENREGISTREMENT du fichier, jamais l'heure de l'import.
+ */
+export async function lastImportedFileTime(db) {
+  const { data, error } = await db
+    .from('suivi_imports')
+    .select('summary')
+    .order('imported_at', { ascending: false })
+    .limit(20);
+  if (error) throw new Error(error.message);
+  const times = (data || [])
+    .map((row) => Date.parse(row.summary?.file_modified_at ?? ''))
+    .filter((t) => !Number.isNaN(t));
+  return times.length ? Math.max(...times) : null;
 }
 
 /**

@@ -39,10 +39,19 @@ jour maintenant »** : le serveur local lit le classeur là où il se trouve
 tout vers l'application. Une dizaine de secondes, rien à retrouver dans
 l'explorateur.
 
-Il n'y a **pas d'heure fixe ni de tâche planifiée** : l'ordinateur n'a pas besoin
-d'être allumé à un moment précis. Un import est rejouable autant de fois qu'on
-veut, et un import qui ne change rien n'ajoute aucune étape à la progression des
-élèves.
+**Mise à jour automatique (ordinateur principal seulement, depuis le 29/11/2026).**
+Une tâche planifiée Windows, **« Suivi élèves - mise à jour »**, lance
+`tools/auto-import.mjs` (via `tools/auto-import-cache.vbs`, sans fenêtre)
+10 minutes après l'ouverture de session, puis à chaque heure paire tant que le PC
+est allumé ; un passage manqué (PC éteint ou en veille) est rattrapé dès que
+possible. Le script n'envoie rien si le classeur n'a pas changé depuis le dernier
+import, ni s'il est **plus ancien** que le dernier importé (OneDrive pas encore
+synchronisé) : il réessaie au passage suivant. Journal : `logs/auto-import.log`.
+`node tools/auto-import.mjs --force` envoie quoi qu'il arrive. Le bouton reste
+utile pour publier tout de suite après avoir encodé.
+
+Un import est rejouable autant de fois qu'on veut, et un import qui ne change
+rien n'ajoute aucune étape à la progression des élèves.
 
 Le repli reste disponible : « Importer un autre fichier » pour un classeur qui
 n'est pas à l'emplacement habituel, et `npm run import` en ligne de commande.
