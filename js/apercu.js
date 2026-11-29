@@ -15,19 +15,22 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const SESSION_KEY = 'suivi-apercu-teacher';
 const state = { courses: null, advice: null };
 
-// Reste connecté le temps de l'onglet (un rechargement ne redemande rien).
+// Par défaut, connecté le temps de l'onglet (un rechargement ne redemande
+// rien). Case « Rester connecté·e » cochée : mémorisé sur cet appareil
+// (localStorage) jusqu'à « se déconnecter ».
 function rememberedTeacher() {
   try {
-    return sessionStorage.getItem(SESSION_KEY);
+    return localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
   } catch {
     return null;
   }
 }
 
-function remember(teacher) {
+function remember(teacher, onThisDevice = false) {
   try {
-    if (teacher) sessionStorage.setItem(SESSION_KEY, teacher);
-    else sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    if (teacher) (onThisDevice ? localStorage : sessionStorage).setItem(SESSION_KEY, teacher);
   } catch {
     /* navigation privée : on redemandera le mot de passe */
   }
@@ -49,7 +52,7 @@ $('gate-form').addEventListener('submit', async (event) => {
     $('gate-error').hidden = false;
     return;
   }
-  remember(data);
+  remember(data, $('remember').checked);
   open(data);
 });
 
