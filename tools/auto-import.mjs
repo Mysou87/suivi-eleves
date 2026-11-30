@@ -22,6 +22,12 @@ import {
   lastImportedFileTime,
   countInscriptions,
 } from './run-import.mjs';
+import { SUPABASE_URL } from '../js/config.js';
+
+// Au réveil du PC (sortie de veille), le réseau met parfois une ou deux minutes
+// à revenir : on attend qu'il réponde avant d'importer (« fetch failed » sinon).
+const NETWORK_WAIT_MS = 5 * 60 * 1000;
+const NETWORK_RETRY_MS = 20 * 1000;
 
 const LOG = join(dirname(fileURLToPath(import.meta.url)), '..', 'logs', 'auto-import.log');
 const KEEP_LINES = 1000;
@@ -46,7 +52,30 @@ async function trimLog() {
   }
 }
 
+/** Attend que Supabase réponde (n'importe quel statut HTTP = réseau OK). */
+async function waitForNetwork() {
+  const deadline = Date.now() + NETWORK_WAIT_MS;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/`, { signal: AbortSignal.timeout(10000) });
+      return attempt;
+    } catch {
+      if (Date.now() + NETWORK_RETRY_MS > deadline) return null;
+      await new Promise((resolve) => setTimeout(resolve, NETWORK_RETRY_MS));
+    }
+  }
+}
+
 async function main() {
+  const attempts = await waitForNetwork();
+  if (attempts === null) {
+    await log('ÉCHEC  pas de connexion internet après 5 minutes d\'attente, prochain essai au passage suivant');
+    return 1;
+  }
+  if (attempts > 1) {
+    await log(`ATTENTE  réseau revenu après ${attempts} essais`);
+  }
+
   const info = await workbookInfo();
   if (!info.exists) {
     await log(`ÉCHEC  classeur introuvable : ${info.path}`);
