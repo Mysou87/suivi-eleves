@@ -154,4 +154,39 @@ aucun résultat n'en dépend. À reprendre le jour où Leitner passera aussi par
 clé privée.
 
 Installation de la base, dans cet ordre : `sql/schema.sql` puis
-`sql/policies.sql`, tous deux relançables sans risque.
+`sql/policies.sql`, puis `sql/periode.sql`, `sql/apercu.sql` et
+`sql/questionnaires.sql`, tous relançables sans risque.
+
+## Questionnaires
+
+Page **`questionnaires.html`** (en ligne, lien aussi depuis l'Aperçu) : chaque
+professeur s'y connecte avec le mot de passe de l'Aperçu et ne voit que ses
+questionnaires et ses cours.
+
+1. **Nouveau questionnaire** : on l'écrit dans un format texte simple (aide sur
+   la page, exemple complet dans `questionnaires/`), avec un aperçu en direct, et
+   on coche les groupes visés : ses cours (la liste d'élèves suit le classeur,
+   un nouvel élève du groupe le reçoit aussi), et **« Profs (test) »** (les
+   fiches de test Laureline Van Overmeir + Nicolas Cormond, constante
+   `PROFS_TEST` de `js/questionnaires.js`) pour l'essayer dans l'app élève avant
+   de l'envoyer.
+2. **Ouvrir aux élèves** : le questionnaire apparait en tête du tableau de bord
+   des élèves inscrits à ces cours. Ils avancent étape par étape (Précédent /
+   Suivant) ; le brouillon reste sur leur appareil jusqu'à l'envoi. Toutes les
+   questions sont obligatoires ; une répartition (« sur 10 heures… ») est
+   refusée tant que le total n'est pas atteint.
+3. **Une seule réponse par élève** (la base refuse la deuxième). Le prof peut
+   effacer la réponse d'un élève pour qu'il recommence.
+4. **Résultats** : qui a répondu ou pas, statistiques question par question,
+   réponses libres avec le nom de l'élève, et **téléchargement pour Excel**
+   (une ligne par élève).
+
+Les réponses sont nominatives : les tables `suivi_surveys` et
+`suivi_survey_responses` n'ont **aucune** policy, la clé publique ne peut ni
+les lire ni les écrire. Tout passe par les fonctions de `sql/questionnaires.sql`
+(mot de passe pour le prof, identifiant d'élève pour répondre). Dès qu'un élève a
+répondu, les questions ne peuvent plus être modifiées : utiliser « Dupliquer ».
+
+Code : `js/survey.js` (lecture du texte, vérification, statistiques, export ;
+testé par `npm run test:survey`), `js/survey-form.js` (affichage d'une étape),
+`js/student-survey.js` (côté élève), `js/questionnaires.js` (côté prof).

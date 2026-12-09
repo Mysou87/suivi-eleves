@@ -15,7 +15,8 @@
     "test:rules": "node tools/test-rules.mjs",
     "test:2025": "node tools/check-2025.mjs",
     "test:history": "node tools/test-history.mjs",
-    "test": "node tools/test-parser.mjs && node tools/test-rules.mjs && node tools/test-history.mjs && node tools/check-2025.mjs"
+    "test:survey": "node tools/test-survey.mjs",
+    "test": "node tools/test-parser.mjs && node tools/test-rules.mjs && node tools/test-history.mjs && node tools/test-survey.mjs && node tools/check-2025.mjs"
   },
   "devDependencies": {
     "xlsx": "^0.18.5"

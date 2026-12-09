@@ -50,6 +50,8 @@
     <button type="button" id="logout" class="link">Quitter</button>
   </header>
 
+  <div id="survey-invites" hidden></div>
+
   <nav id="course-tabs" class="tabs" hidden></nav>
 
   <p id="period-banner" class="banner"></p>
@@ -90,6 +92,33 @@
   </section>
 
   <p id="updated" class="muted small"></p>
+</main>
+
+<!-- -------------------------------------------------------- questionnaire -->
+<main id="survey" class="screen" hidden>
+  <header class="topbar">
+    <span id="survey-step" class="muted small"></span>
+    <button type="button" id="survey-later" class="link">Finir plus tard</button>
+  </header>
+  <div class="survey-head">
+    <h1 id="survey-title"></h1>
+    <p id="survey-subtitle" class="muted"></p>
+  </div>
+  <div class="survey-progress"><div id="survey-progress-bar"></div></div>
+
+  <section class="card">
+    <div id="survey-body"></div>
+    <div id="survey-done" class="survey-done" hidden>
+      <h2>Merci, tes réponses sont envoyées&nbsp;!</h2>
+      <button type="button" id="survey-return">Retour à ma progression</button>
+    </div>
+    <p id="survey-error" class="error" hidden></p>
+    <div id="survey-nav" class="survey-nav">
+      <button type="button" id="survey-prev" class="secondary">Précédent</button>
+      <button type="button" id="survey-next">Suivant</button>
+    </div>
+  </section>
+  <p id="survey-note" class="muted small">Tes réponses sont gardées sur cet appareil tant que tu n'as pas envoyé : tu peux revenir en arrière ou finir plus tard.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

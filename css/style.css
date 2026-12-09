@@ -16,6 +16,9 @@
 
 * { box-sizing: border-box; }
 
+/* « hidden » doit toujours l'emporter sur un display: flex/grid de classe. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   padding: 0 1rem 3rem;
@@ -243,7 +246,134 @@ button.link {
 
 .history-row:first-child { border-top: 0; }
 
+/* ---------------------------------------------------------- questionnaires */
+
+.survey-invite {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.survey-invite p { margin: 0 0 .75rem; }
+
+.survey-head h1 { margin-bottom: 0; }
+.survey-head .muted { margin-top: .25rem; }
+
+.survey-progress {
+  height: .375rem;
+  background: var(--bar);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: .75rem 0 1rem;
+}
+
+.survey-progress div { height: 100%; background: var(--accent); transition: width .3s ease; }
+
+.survey-step-head { margin-bottom: 1rem; }
+.survey-step-head h2 { font-size: 1.15rem; margin: 0; }
+.survey-step-head p { margin: .2rem 0 0; }
+
+.survey-text { margin: 0 0 .875rem; }
+
+.survey-q {
+  padding: .875rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.survey-question { font-weight: 600; margin: 0 0 .625rem; }
+
+.survey-q.missing > .survey-question,
+.survey-row.missing > .survey-row-text { color: #b3261e; }
+
+.survey-problem { color: #b3261e; font-size: .85rem; margin: .375rem 0 0; }
+
+.survey-choices { display: grid; gap: .375rem; }
+
+.survey-choice,
+.survey-level {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .95rem;
+  cursor: pointer;
+}
+
+.survey-choice:has(input:checked),
+.survey-level:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.survey-choice input,
+.survey-level input { margin: 0; accent-color: var(--accent); }
+
+.survey-other { margin: 0 0 .25rem 1.75rem; }
+
+.survey-row { padding: .625rem 0; }
+.survey-row + .survey-row { border-top: 1px dashed var(--line); }
+.survey-row-text { margin: 0 0 .5rem; }
+
+.survey-scale { display: grid; gap: .375rem; }
+.survey-scale-accord { grid-template-columns: repeat(2, 1fr); }
+.survey-scale-accord .unused { grid-column: 1 / -1; font-style: italic; color: var(--muted); }
+.survey-scale-dosage { grid-template-columns: repeat(3, 1fr); }
+.survey-level { font-size: .85rem; line-height: 1.2; }
+
+.survey-split { display: grid; gap: .5rem; }
+
+.survey-split-part {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink);
+  font-size: .95rem;
+}
+
+.survey-split-input { white-space: nowrap; }
+.survey-split-input input { width: 4.5rem; text-align: right; }
+
+.survey-split-total { font-weight: 600; color: #b3261e; margin: .625rem 0 0; }
+.survey-split-total.ok { color: var(--ok); }
+
+.survey-q textarea {
+  font: inherit;
+  width: 100%;
+  padding: .5rem .625rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.survey-nav {
+  display: flex;
+  gap: .75rem;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+#survey-next { margin-left: auto; }
+
+.survey-nav .secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.survey-done { text-align: center; padding: 2rem 1rem; }
+
 /* ------------------------------------------------------------- responsive */
+
+@media (min-width: 40rem) {
+  .survey-scale-accord { grid-template-columns: repeat(4, 1fr) 1fr; }
+  .survey-scale-accord .unused { grid-column: auto; }
+}
 
 @media (min-width: 32rem) {
   .levels { grid-template-columns: repeat(4, 1fr); }

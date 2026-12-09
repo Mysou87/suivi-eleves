@@ -1,0 +1,135 @@
+// Questionnaire de Nico (cours de maths), transcrit de
+// « questionnaire-eleves-bex-series-validation-v2.tex ».
+// Nom, prénom et classe ne sont pas demandés : l'app les connait.
+
+TITRE : Ton avis sur le cours de maths
+SOUS-TITRE : Séries d'exercices, BEX, validations et déroulement du cours
+
+Cette année, le cours fonctionne d'une nouvelle manière : des **séries d'exercices** pour s'entrainer, des **BEX** (banques d'exercices) qui contiennent tous les exercices possibles de l'évaluation, et des **validations** des savoir-faire notées dans ton carnet. C'est la première fois que je l'utilise et **ton avis va m'aider à l'améliorer**.
+
+Il n'y a pas de bonne ou de mauvaise réponse, et ce que tu écris n'aura **aucune influence** sur tes résultats. Sois honnête, c'est ce qui m'est le plus utile. Si tu n'as pas utilisé un outil, choisis « Pas utilisé ».
+
+Attention : le **programme du cours est imposé** et ne peut pas être modifié, donc le rythme d'avancement ne peut pas vraiment changer. Par contre, **la manière de travailler en classe** peut évoluer grâce à tes réponses.
+
+CHOIX : En maths, je me sens plutôt…
+- à l'aise
+- moyen
+- en difficulté
+
+== A. Les séries d'exercices | entrainement, avec méthode et solutions
+
+CHOIX : A1. En général, quelle part des séries as-tu faite ?
+- presque rien
+- quelques exercices
+- environ la moitié
+- presque tout
+
+CHOIX : A2. Quand tu fais une série, tu regardes les solutions…
+- avant d'avoir cherché
+- quand je bloque
+- après, pour vérifier
+- jamais
+
+ACCORD :
+- A3. La **méthode** en début de série m'aide à démarrer seul(e).
+- A4. Les exercices vont bien du plus simple au plus difficile.
+- A5. Les solutions sont assez détaillées pour comprendre mon erreur.
+- A6. Il y a assez d'exercices pour m'entrainer.
+- A7. J'ai su quelle série faire quand je ne réussissais pas un type d'exercice.
+
+== B. Les BEX | la banque qui contient tous les exercices de l'évaluation
+
+CHOIX : B1. Avant ta première tentative de validation, combien d'exercices de la BEX as-tu faits ?
+- aucun
+- 1 ou 2
+- 3 à 5
+- 6 ou plus
+
+CHOIX : B2. Quand as-tu commencé à travailler la BEX ?
+- dès qu'elle a été distribuée
+- quelques jours avant la validation
+- la veille
+- je ne l'ai pas travaillée
+
+ACCORD :
+- B3. J'ai compris que l'exercice de la validation est **tiré de la BEX**.
+- B4. L'encadré « Ce que je dois savoir faire » me dit clairement ce qu'on attend.
+- B5. L'**exemple résolu** me montre comment rédiger ma réponse.
+- B6. J'utilise les **critères de réussite** (« J'ai… ») pour me corriger.
+- B7. Les correctifs détaillés me suffisent pour comprendre.
+- B8. Les correctifs « réponses seules » me sont utiles.
+- B9. Les 12 exercices d'une BEX me semblent de même difficulté.
+- B10. Connaitre les exercices à l'avance me rend moins stressé(e).
+
+== C. Les validations | évaluations des savoir-faire et suivi dans le carnet
+
+ACCORD :
+- C1. Je sais quels savoir-faire j'ai déjà validés et lesquels il me reste.
+- C2. La fiche de correction me permet de comprendre pourquoi je n'ai pas validé.
+- C3. Pouvoir retenter une validation ratée me motive à retravailler.
+- C4. Je trouve le système juste : chacun a un exercice de même niveau.
+- C5. Le temps donné pendant une validation est suffisant.
+- C6. Je comprends mieux mon niveau qu'avec des contrôles classiques.
+- C7. Je travaille plus régulièrement qu'avec des contrôles classiques.
+
+CHOIX : C8. Les validations sont…
+- pas assez fréquentes
+- assez fréquentes
+- trop fréquentes
+
+CHOIX MULTIPLE : C9. Après une validation ratée, qu'as-tu fait en général ? (plusieurs réponses possibles)
+- rien
+- relu le correctif
+- refait des exercices de la BEX
+- refait une série
+- demandé de l'aide
+
+== D. La dynamique du cours | comment se passent les heures de maths en classe
+
+CHOIX : D1. Le rythme du cours est…
+- trop lent
+- adapté
+- trop rapide
+
+DOSAGE : D2. En classe, le temps consacré à chaque activité est…
+- **Construire le savoir** : découvrir une notion, chercher, écouter les explications, écrire la théorie.
+- **Faire des exercices ensemble** : exercices guidés, corrigés au tableau, en groupe.
+- **M'exercer seul(e)** : séries et BEX à mon rythme, en autonomie.
+
+RÉPARTITION 10 : D3. Sur 10 heures de cours, combien en voudrais-tu pour chaque activité ?
+- Construire le savoir
+- Exercices ensemble
+- M'exercer seul(e)
+
+ACCORD :
+- D4. Les moments de théorie m'aident à comprendre avant de m'exercer.
+- D5. Pendant le travail autonome, je sais quoi faire et par où commencer.
+- D6. Pendant le travail autonome, je reçois de l'aide quand j'en ai besoin.
+- D7. Travailler à mon rythme me convient mieux que d'avancer tous ensemble.
+- D8. Le travail en groupe m'aide à comprendre.
+- D9. J'ose poser mes questions en classe.
+- D10. Je reste concentré(e) et je travaille vraiment pendant le cours.
+
+== E. Et globalement ?
+
+CHOIX : E1. Combien de temps travailles-tu les maths à la maison, par semaine ?
+- moins de 30 min
+- 30 min à 1 h
+- 1 h à 2 h
+- plus de 2 h
+
+CHOIX MULTIPLE : E2. Quel support de cours préfèrerais-tu pour la théorie ? (plusieurs réponses possibles)
+- des feuilles imprimées complètes
+- des feuilles à trous à compléter en classe
+- mes notes dans mon cahier
+- un support numérique (PDF, site internet)
+- des capsules vidéo
+- autre :
+
+OUVERTE : E3. Ce qui t'aide le plus dans ce système (et pourquoi) :
+OUVERTE : E4. Ce qui te pose problème ou te dérange :
+OUVERTE : E5. Un moment du cours qui t'a particulièrement aidé(e), ou au contraire pas du tout :
+OUVERTE : E6. Si tu étais le prof, que changerais-tu ?
+OUVERTE : E7. Un autre commentaire ?
+
+// « Merci pour tes réponses ! » : affiché par l'app après l'envoi.

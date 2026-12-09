@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Suivi : questionnaires</title>
+  <link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/questionnaires.css">
+</head>
+<body>
+
+<main id="gate" class="screen">
+  <h1>Questionnaires</h1>
+  <form id="gate-form" autocomplete="off">
+    <label>
+      Mot de passe
+      <input type="password" id="password" required>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="remember">
+      Rester connecté·e sur cet appareil
+    </label>
+    <button type="submit">Entrer</button>
+    <p id="gate-error" class="error" hidden></p>
+  </form>
+</main>
+
+<main id="main" class="screen wide" hidden>
+  <header class="topbar">
+    <h1>Questionnaires</h1>
+    <a href="apercu.html" class="app-switch">Aperçu des élèves</a>
+    <button type="button" id="logout" class="link">se déconnecter</button>
+  </header>
+  <p id="message" class="banner" hidden></p>
+
+  <!-- ------------------------------------------------------------- liste -->
+  <section id="list-view">
+    <div class="actions">
+      <button type="button" id="new-survey">Nouveau questionnaire</button>
+    </div>
+    <div id="survey-list"></div>
+  </section>
+
+  <!-- ---------------------------------------------------------- éditeur -->
+  <section id="edit-view" hidden>
+    <div class="actions">
+      <button type="button" id="edit-back" class="link">← retour à la liste</button>
+    </div>
+    <section class="card">
+      <h2 id="edit-heading">Nouveau questionnaire</h2>
+      <p id="edit-locked" class="banner frozen" hidden>
+        Des élèves ont déjà répondu : les questions ne peuvent plus changer (sinon les réponses ne
+        correspondraient plus). Tu peux encore ajouter des cours. Pour une autre version, utilise « Dupliquer ».
+      </p>
+      <fieldset class="courses">
+        <legend>Pour quels groupes&nbsp;?</legend>
+        <div id="course-choices"></div>
+      </fieldset>
+      <div class="editor">
+        <div class="editor-source">
+          <label for="source">Texte du questionnaire</label>
+          <textarea id="source" spellcheck="true"></textarea>
+          <ul id="parse-errors" class="warn-list"></ul>
+          <details class="format-help">
+            <summary>Comment écrire un questionnaire ?</summary>
+            <pre>TITRE : Ton avis sur le cours
+SOUS-TITRE : (facultatif)
+
+Un paragraphe de texte s'écrit tel quel. **gras** possible.
+
+== A. Titre de l'étape | petite précision (facultative)
+
+CHOIX : A1. Une seule réponse possible ?
+- oui
+- non
+
+CHOIX MULTIPLE : A2. Plusieurs réponses possibles ?
+- réponse 1
+- réponse 2
+- autre :          ← « : » à la fin = case « précise »
+
+ACCORD :           ← Pas du tout d'accord … Tout à fait d'accord + Pas utilisé
+- A3. Une affirmation.
+- A4. Une autre.
+
+DOSAGE : A5. Le temps consacré est…   ← Pas assez / Juste bien / Trop
+- Activité 1
+- Activité 2
+
+RÉPARTITION 10 : A6. Sur 10 heures, combien pour…   ← total imposé
+- Activité 1
+- Activité 2
+
+OUVERTE : A7. Une question libre ?</pre>
+            <p class="small muted">
+              Chaque « == » commence une nouvelle étape (l'élève passe de l'une à l'autre avec
+              Précédent / Suivant). Une ligne vide termine une question. Toutes les questions sont
+              obligatoires. Le code en tête (« A1. ») sert de nom de colonne dans l'export.
+            </p>
+          </details>
+        </div>
+        <div class="editor-preview">
+          <p class="muted small">Aperçu (ce que voit l'élève, toutes les étapes à la suite) :</p>
+          <div id="preview"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="save">Enregistrer</button>
+        <span id="save-state" class="saved"></span>
+      </div>
+    </section>
+  </section>
+
+  <!-- --------------------------------------------------------- résultats -->
+  <section id="results-view" hidden>
+    <div class="actions">
+      <button type="button" id="results-back" class="link">← retour à la liste</button>
+    </div>
+    <section class="card">
+      <h2 id="results-title"></h2>
+      <p id="results-count"></p>
+      <div class="actions">
+        <button type="button" id="export">Télécharger pour Excel</button>
+        <button type="button" id="results-refresh" class="link">actualiser</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Qui a répondu ?</h2>
+      <div id="respondents"></div>
+    </section>
+    <section class="card">
+      <h2>Réponses, question par question</h2>
+      <div id="stats"></div>
+    </section>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="js/questionnaires.js"></script>
+</body>
+</html>

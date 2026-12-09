@@ -37,6 +37,7 @@ import {
   dlEncouragement,
   DEFAULT_ADVICE,
 } from './rules.js';
+import { initSurveys } from './student-survey.js';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
@@ -217,6 +218,7 @@ async function openDashboard(student) {
 
   $('login').hidden = true;
   $('app').hidden = false;
+  initSurveys(db, student); // sans attendre : le tableau de bord ne dépend pas des questionnaires
 
   // Après un rechargement, on revient sur le cours qui était affiché.
   const remembered = Number(stored(TAB_KEY));
