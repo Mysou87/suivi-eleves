@@ -81,9 +81,14 @@ $('logout').addEventListener('click', () => {
   location.reload();
 });
 
+// Nom affiché en haut de la page : l'Aperçu et cette page ont chacun leur propre
+// connexion, il faut donc voir d'un coup d'œil sous quel compte on travaille.
+const TEACHER_NAMES = { LVO: 'Laureline', NIC: 'Nico' };
+
 async function start() {
   $('gate').hidden = true;
   $('main').hidden = false;
+  $('who').textContent = `Connecté·e : ${TEACHER_NAMES[state.teacher] || state.teacher}`;
   const { data: courses } = await db
     .from('suivi_courses')
     .select('id, sheet_name, teacher, is_active')
