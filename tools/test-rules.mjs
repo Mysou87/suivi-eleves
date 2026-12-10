@@ -441,15 +441,27 @@ check(
   adviceKey(gapTo('TB', missingOnlyBex, p1, ctx), missingOnlyBex, { paceGaps: paceMissingOnlyBex }),
   'need-new-bex'
 );
-// Un 3e domaine réellement différent (les DL, cette fois, au-delà de la
-// tolérance d'un devoir libre oublié) fait bien basculer en many-behind : le
-// regroupement ne masque pas un vrai retard sur 3 fronts.
+// Retard en DL + BEX + dépassement : les dépassements ne comptent plus pour
+// many-behind (10/12/2026), donc 2 domaines seulement → conseil ciblé.
 const trulyBehindOnThree = makeStudent({ dl: 1, quiz: 2 });
 const paceTrulyBehind = paceGapTo('TB', trulyBehindOnThree, p1, WEEKS, 1, { ...ctx, when: '2026-09-21' });
 check(
-  'un vrai 3e domaine (DL) fait toujours basculer en many-behind',
-  adviceKey(gapTo('TB', trulyBehindOnThree, p1, ctx), trulyBehindOnThree, { paceGaps: paceTrulyBehind }),
+  'DL + BEX + dépassement en retard → PAS many-behind (dépassements exclus)',
+  adviceKey(gapTo('TB', trulyBehindOnThree, p1, ctx), trulyBehindOnThree, { paceGaps: paceTrulyBehind }) !== 'many-behind',
+  true
+);
+// En retard à la fois en DL, en quiz ET en BEX → many-behind.
+const behindAllThree = makeStudent({ dl: 1, quiz: 0 });
+const paceAllThree = paceGapTo('TB', behindAllThree, p1, WEEKS, 1, { ...ctx, when: '2026-09-21' });
+check(
+  'DL + quiz + BEX en retard → many-behind',
+  adviceKey(gapTo('TB', behindAllThree, p1, ctx), behindAllThree, { paceGaps: paceAllThree }),
   'many-behind'
+);
+check(
+  'many-behind ignore un retard de dépassements',
+  adviceKey({ reached: false, gaps: { dl: 0, quiz: 2, validations: 3, bexDiff: 1, depassements: 1 }, counters: { dl: 5 } }, behindAllThree, { paceGaps: { quiz: 2, validations: 3, depassements: 1 } }) !== 'many-behind',
+  true
 );
 
 // Sans calendrier connu pour ce cours (import pas encore refait) : le

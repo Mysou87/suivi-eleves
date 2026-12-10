@@ -448,7 +448,9 @@ export function adviceKey(gap, student, options = {}) {
   // différentes comptent pour UN seul domaine : valider une BEX augmente les
   // deux à la fois, donc les compter séparément doublait artificiellement le
   // retard d'un élève à qui il ne manque qu'une seule BEX.
-  const domains = ['dl', 'quiz', 'depassements'].filter((k) => g[k] > 0).length + (g.validations > 0 || g.bexDiff > 0 ? 1 : 0);
+  // Les dépassements n'entrent PAS dans ce compte (choix de Laureline,
+  // 10/12/2026) : many-behind = retard à la fois en DL, en quiz ET en BEX.
+  const domains = ['dl', 'quiz'].filter((k) => g[k] > 0).length + (g.validations > 0 || g.bexDiff > 0 ? 1 : 0);
 
   if (gap.reached) return options.atTop ? 'level-max' : 'target-reached';
   // Tout début d'année : un élève qui n'a encore RIEN rendu n'est pas « en
@@ -541,7 +543,7 @@ export const ADVICE_CONDITIONS = {
   'close-to-next-dl':
     "Deux cas, même message : (1) objectif PAS encore atteint, mais l'écart RÉEL (pas celui adouci au rythme) ne porte plus que sur 1 ou 2 devoirs libres, rien d'autre — prioritaire sur many-behind/behind-dl/on-pace dans ce cas précis ; (2) objectif déjà atteint, et il ne manque plus que 1 ou 2 devoirs libres (rien d'autre) pour le palier suivant — prioritaire sur target-reached dans ce cas précis.",
   'many-behind':
-    '3 domaines en retard (au rythme) ou plus — DL, quiz, validations/BEX différentes ensemble, dépassements —, ET on est après le 15 septembre (avant cette date, un conseil plus précis prend le relais).',
+    'En retard (au rythme) à la fois sur les DL, les quiz ET les BEX (validations/BEX différentes ensemble) — les dépassements ne comptent pas ici —, ET on est après le 15 septembre (avant cette date, un conseil plus précis prend le relais).',
   'behind-dl':
     "Deux déclencheurs distincts, sous ce même nom : (1) AUCUN devoir libre rendu (compteur réel à 0), prioritaire sur tout le reste y compris les BEX et les quiz — c'est le plus simple et le plus urgent à rattraper ; (2) plus bas dans la priorité, il manque des devoirs libres au rythme mais rien des conditions au-dessus ne s'applique.",
   'behind-quiz':
