@@ -268,7 +268,12 @@ export async function syncWorkbook(db, parsed, options = {}) {
         bex_validations: counters.bexValidations,
         missions: counters.missions,
         exam_level: s.examLevel,
-        bex: s.bex.map((b) => ({ index: b.index, label: b.label, attempts: b.attempts.length })),
+        bex: s.bex.map((b) => ({
+          index: b.index,
+          label: b.label,
+          attempts: b.attempts.length,
+          ...(b.kind ? { kind: b.kind } : {}),
+        })),
         // « TI » déjà ramené à « I » par le parseur : rien de plus dur n'est stocké.
         bilans: s.bilans || [],
         dl_dates: s.dl.map((d) => (d.date ? d.date.toISOString().slice(0, 10) : d.label)),

@@ -77,6 +77,7 @@ const DEMO_ROW = {
   bex: [
     { index: 1, label: 'BEX1', attempts: 2 },
     { index: 2, label: 'BEX2', attempts: 1 },
+    { index: 0, label: 'Dépassement', kind: 'depassement', attempts: 1 },
   ],
   missions: 1,
   depassements: 0,
@@ -483,10 +484,13 @@ function renderBex(course) {
   course.student.bex.forEach((bex) => {
     const row = document.createElement('div');
     const never = bex.attempts.length === 0;
-    row.className = `bex-row${never ? ' never' : ''}${socle.includes(bex.index) ? ' socle' : ''}`;
+    const bonus = bex.kind === 'depassement';
+    row.className =
+      `bex-row${never ? ' never' : ''}${socle.includes(bex.index) ? ' socle' : ''}${bonus ? ' bonus' : ''}`;
 
     const name = document.createElement('strong');
-    name.textContent = course.bexLabels[bex.index - 1] || bex.label;
+    // « Dépassement » = bonus réussi en bilan, qui recouvre plusieurs BEX.
+    name.textContent = bonus ? 'Dépassement (bonus de bilan)' : course.bexLabels[bex.index - 1] || bex.label;
 
     const dots = document.createElement('span');
     dots.className = `dots${never ? ' empty' : ''}`;

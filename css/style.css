@@ -228,6 +228,7 @@ button.link {
 }
 
 .bex-row.never { color: var(--muted); }
+.bex-row.bonus { border-top: 1px dashed var(--line); margin-top: .25rem; padding-top: .5rem; }
 .bex-row.socle strong::after { content: " ·  socle"; color: var(--warn); font-weight: 400; font-size: .8em; }
 
 .dots { font-variant-numeric: tabular-nums; letter-spacing: .1em; color: var(--ok); }

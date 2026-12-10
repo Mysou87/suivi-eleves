@@ -22,6 +22,7 @@ export function studentFromCounters(row) {
     bex: (row.bex || []).map((b) => ({
       index: b.index,
       label: b.label,
+      ...(b.kind ? { kind: b.kind } : {}),
       attempts: Array.from({ length: b.attempts || 0 }, () => '1'),
     })),
     missions: Array.from({ length: row.missions || 0 }, () => ({})),

@@ -184,13 +184,14 @@ check(
   fake.layout.dlWeekDates,
   ['2026-09-07', '2026-09-14', '2026-11-16']
 );
-check('4 validations (3 BEX + 1 exam)', lea.counters.validations, 4);
-check('2 BEX différentes', lea.counters.bexDiff, 2);
+check('5 validations (3 BEX + 1 exam + 1 dépassement en bilan)', lea.counters.validations, 5);
+check('2 BEX différentes (le dépassement n\'en est pas une)', lea.counters.bexDiff, 2);
 check(
-  "la colonne « Dépassement » du bloc BEX est ignorée",
-  lea.bex.map((b) => b.label),
-  ['1 Un', '2 Deux']
+  "la colonne « Dépassement » du bloc BEX est lue à part, en dernier",
+  lea.bex.map((b) => `${b.label}|${b.kind || ''}|${b.index}`),
+  ['1 Un||1', '2 Deux||2', 'Dépassement|depassement|0']
 );
+check('elle ne compte pas parmi les 8 BEX', fake.layout.bexGroups, ['1 Un', '2 Deux']);
 check('2 dépassements comptés dans le bloc du bas', lea.counters.depassements, 2);
 check("« Exam » du bulletin 3 retenue, pas les « Auto » précédentes", lea.examLevel, 'TB');
 check('« abs » n\'est pas une note', tom.examLevel, null);

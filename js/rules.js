@@ -170,7 +170,9 @@ export function countersAt(student, cutoff = null, period = null) {
   const bexValidations = student.bex.reduce((n, b) => n + b.attempts.length, 0);
   const bilans = bilanBonus(student, period);
   const validations = bexValidations + student.missions.length + bilans;
-  const bexDiff = student.bex.filter((b) => b.attempts.length > 0).length;
+  // La ligne « Dépassement » du bloc SAVOIR-FAIRE (bonus réussi en bilan)
+  // compte dans les validations, jamais comme une BEX différente.
+  const bexDiff = student.bex.filter((b) => b.kind !== 'depassement' && b.attempts.length > 0).length;
 
   return {
     dl,

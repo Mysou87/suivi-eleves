@@ -658,10 +658,14 @@ export function parseCourseSheet(sheetName, rows, options = {}) {
   const groupsOf = (block) =>
     block ? columnGroups(rows, block, blockWidth(rows, block), layoutWarnings) : [];
 
-  // Dans le bloc BEX, la colonne « Dépassement » est ignorée : les
-  // dépassements se comptent uniquement dans le bloc du bas.
+  // Dans le bloc BEX, la colonne « Dépassement » n'est PAS une BEX : c'est un
+  // bonus réussi en bilan, qui recouvre plusieurs BEX (décision de Laureline,
+  // 10/12/2026). Elle compte comme une VALIDATION, mais ni comme une BEX
+  // différente ni dans le compteur « dépassements » (bloc du bas seulement).
   const isDepassementLabel = (label) => norm(label).startsWith('depassement');
-  const bexGroups = groupsOf(byType.bex).filter((g) => {
+  const allBexGroups = groupsOf(byType.bex);
+  const bexDepGroup = allBexGroups.find((g) => isDepassementLabel(g.label)) || null;
+  const bexGroups = allBexGroups.filter((g) => {
     if (isDepassementLabel(g.label)) return false;
     return !isBlank(g.label) && g.label !== '0';
   });
@@ -758,6 +762,15 @@ export function parseCourseSheet(sheetName, rows, options = {}) {
         }
         s.bex.push({ index: i + 1, label: g.label, attempts });
       });
+      // Toujours en dernier, avec index 0 : jamais confondu avec une BEX numérotée.
+      if (bexDepGroup) {
+        const attempts = [];
+        for (let c = bexDepGroup.start; c <= bexDepGroup.end; c++) {
+          const v = cell(rows, r, c);
+          if (!isBlank(v) && v !== '0') attempts.push(v);
+        }
+        s.bex.push({ index: 0, label: 'Dépassement', kind: 'depassement', attempts });
+      }
     });
   }
 
@@ -824,7 +837,7 @@ export function parseCourseSheet(sheetName, rows, options = {}) {
   // voir countersAt dans rules.js)
   students.forEach((s) => {
     const bexValidations = s.bex.reduce((n, b) => n + b.attempts.length, 0);
-    s.counters.bexDiff = s.bex.filter((b) => b.attempts.length > 0).length;
+    s.counters.bexDiff = s.bex.filter((b) => b.kind !== 'depassement' && b.attempts.length > 0).length;
     s.counters.validations = bexValidations + s.missions.length;
   });
 
