@@ -246,6 +246,25 @@ button.link {
 
 .history-row:first-child { border-top: 0; }
 
+/* ----------------------------------------------------------------- bilans */
+
+.bilan { padding: .6rem 0; border-top: 1px solid var(--line); }
+.bilan:first-child { border-top: 0; }
+.bilan-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.bilan-result { font-weight: 600; white-space: nowrap; }
+.bilan-result.passed { color: var(--ok); }
+.bilan-result.failed { color: var(--warn); }
+.bilan-details { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+.bilan-chip {
+  font-size: .85rem;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+.bilan-note { margin: .4rem 0 0; font-size: .9rem; color: var(--ok); text-wrap: pretty; }
+.bilans-legend { margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); }
+
 /* ---------------------------------------------------------- questionnaires */
 
 .survey-invite {

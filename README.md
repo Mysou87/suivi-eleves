@@ -13,7 +13,7 @@ aux seuils que la professeure y a fixés.
 |---|---|
 | **DL** | devoirs libres rendus |
 | **Quiz** | validations de savoirs réussies |
-| **Validations** | total des réussites, doublons compris (une BEX réussie, même déjà validée, ou un rôle de mission) |
+| **Validations** | total des réussites, doublons compris (une BEX réussie, même déjà validée, un rôle de mission, ou un bilan réussi) |
 | **BEX différentes** | savoir-faire distincts réussis au moins une fois |
 | **Dépassements** | travaux facultatifs au-delà du programme |
 
@@ -24,6 +24,22 @@ deux niveaux les plus hauts.
 
 Aucun dénominateur n'est jamais affiché à l'élève : un élève absent n'a pas pu
 faire le travail, on ne compte donc que ce qui est acquis.
+
+## Bilans
+
+Les blocs « Bilan 1 » et « Bilan 2 » en bas de chaque onglet sont lus par le
+texte de leurs en-têtes, jamais par position (les colonnes changent d'un groupe
+et d'un bilan à l'autre) : « BX1 », « BEX4 »… = résultat par savoir-faire,
+« Tot » = note globale (I / JS / S / B / TB). « S », « S5 »… et « D+ » sont
+ignorés. Un bilan réussi (dès JS) vaut **+1 validation**, comme une mission :
+le Bilan 1 à partir de la P2, le Bilan 2 à partir de la P3. Les BEX réussies
+dans un bilan sont déjà recopiées à la main dans le bloc SAVOIR-FAIRE : elles
+ne sont jamais recomptées depuis le bloc Bilan.
+
+« TI » (très insuffisant) est ramené à « I » dès la lecture du classeur : il
+n'est ni stocké ni affiché. L'élève voit ses bilans (et l'examen) dans la carte
+« Mes bilans » ; le tableau prof a une colonne « Bilans ». Tests :
+`npm run test:bilans`.
 
 ## Deux calendriers
 
@@ -155,7 +171,7 @@ clé privée.
 
 Installation de la base, dans cet ordre : `sql/schema.sql` puis
 `sql/policies.sql`, puis `sql/periode.sql`, `sql/apercu.sql` et
-`sql/questionnaires.sql`, tous relançables sans risque.
+`sql/questionnaires.sql` et `sql/bilans.sql`, tous relançables sans risque.
 
 ## Questionnaires
 

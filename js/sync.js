@@ -256,7 +256,7 @@ export async function syncWorkbook(db, parsed, options = {}) {
         is_active: true,
       });
 
-      const counters = countersAt(s);
+      const counters = countersAt(s, null, period);
       counterRows.push({
         student_id: studentId,
         course_id: courseId,
@@ -269,6 +269,8 @@ export async function syncWorkbook(db, parsed, options = {}) {
         missions: counters.missions,
         exam_level: s.examLevel,
         bex: s.bex.map((b) => ({ index: b.index, label: b.label, attempts: b.attempts.length })),
+        // « TI » déjà ramené à « I » par le parseur : rien de plus dur n'est stocké.
+        bilans: s.bilans || [],
         dl_dates: s.dl.map((d) => (d.date ? d.date.toISOString().slice(0, 10) : d.label)),
         quiz_dates: s.quiz.map((d) => (d.date ? d.date.toISOString().slice(0, 10) : d.label)),
         import_id: importId,
@@ -351,11 +353,25 @@ export async function syncWorkbook(db, parsed, options = {}) {
     const names = toDeactivate.map((e) => namesById.get(e.student_id) || e.student_id);
     report.warnings.push(`${toDeactivate.length} inscription(s) désactivée(s) (parti ou changé de cours) : ${names.join(', ')}`);
   }
+  // Colonne `bilans` absente (sql/bilans.sql pas encore exécuté) : on envoie
+  // le reste sans elle plutôt que de bloquer tout l'import.
+  let withoutBilans = false;
   for (const part of chunk(counterRows)) {
-    const { error } = await db
+    let rows = withoutBilans ? part.map(({ bilans, ...rest }) => rest) : part;
+    let { error } = await db
       .from('suivi_counters')
-      .upsert(part, { onConflict: 'student_id,course_id' });
+      .upsert(rows, { onConflict: 'student_id,course_id' });
+    if (error && !withoutBilans && /bilans/i.test(error.message)) {
+      withoutBilans = true;
+      rows = part.map(({ bilans, ...rest }) => rest);
+      ({ error } = await db.from('suivi_counters').upsert(rows, { onConflict: 'student_id,course_id' }));
+    }
     fail('suivi_counters', error);
+  }
+  if (withoutBilans) {
+    report.warnings.push(
+      "Résultats des bilans non envoyés : la colonne « bilans » n'existe pas encore (exécuter sql/bilans.sql dans Supabase)"
+    );
   }
   for (const part of chunk(historyRows)) {
     const { error } = await db.from('suivi_history').insert(part);

@@ -74,7 +74,7 @@ export async function prepareFreeze(db, period, { courseId = null } = {}) {
     // Pas de coupure de date : tout ce qui est encodé au moment où la prof fait
     // passer le cours à la période suivante compte (un devoir accepté en retard
     // d'un élève absent, par exemple).
-    const counters = countersAt(student);
+    const counters = countersAt(student, null, period);
     const socleCourse = { socleByPeriod: { 3: socleByLabel.get(course.course_label) || [] } };
     const assessment = evaluate(student, levels, {
       socle: socleForPeriod(socleCourse, period),
@@ -98,6 +98,7 @@ export async function prepareFreeze(db, period, { courseId = null } = {}) {
         bex: counterRow.bex,
         missions: counters.missions,
         bexValidations: counters.bexValidations,
+        bilans: counters.bilans,
         pendingExam: assessment.pendingExam || null,
         socleMissing: assessment.socleMissing,
         frozenAt,

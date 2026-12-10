@@ -115,14 +115,46 @@ export function yearJustStarted(when = new Date()) {
   return toDate(when) <= dayEnd(YEAR_START_CUTOFF);
 }
 
+// -------------------------------------------------------------------- bilans
+
+/**
+ * Période à partir de laquelle un bilan compte (décision de Laureline) :
+ * Bilan 1 → P2, Bilan 2 → P3.
+ */
+export const BILAN_PERIOD = { 1: 2, 2: 3, 3: 3 };
+
+export function bilanPeriod(number) {
+  return BILAN_PERIOD[number] ?? 3;
+}
+
+/** bilan réussi = note globale de JS à TB */
+export function bilanPassed(bilan) {
+  return LEVELS.includes(bilan?.tot);
+}
+
+/**
+ * Bonus des bilans réussis : +1 validation par bilan réussi « dans son
+ * ensemble », quelle que soit la note (JS à TB), comme une mission. Les BEX
+ * réussies DANS le bilan sont déjà recopiées à la main dans le bloc
+ * SAVOIR-FAIRE : elles ne sont jamais recomptées ici.
+ * `period` = période évaluée ; sans période, tous les bilans réussis comptent.
+ */
+export function bilanBonus(student, period = null) {
+  return (student?.bilans || []).filter(
+    (b) => bilanPassed(b) && (period == null || bilanPeriod(b.number) <= period)
+  ).length;
+}
+
 // ----------------------------------------------------------------- compteurs
 
 /**
  * Compteurs d'un élève arrêtés à une date. Les devoirs libres et les quiz sont
  * datés dans le classeur, donc coupés précisément. Les BEX, missions et
  * dépassements ne le sont pas : ils sont pris tels quels.
+ * `period` sert au bonus des bilans (un bilan ne compte qu'à partir de sa
+ * période) ; omise, tous les bilans réussis comptent.
  */
-export function countersAt(student, cutoff = null) {
+export function countersAt(student, cutoff = null, period = null) {
   const limit = cutoff ? dayEnd(cutoff) : null;
   const inRange = (entry) => !limit || !entry.date || toDate(entry.date) <= limit;
 
@@ -130,7 +162,8 @@ export function countersAt(student, cutoff = null) {
   const quiz = student.quiz.filter(inRange).length;
 
   const bexValidations = student.bex.reduce((n, b) => n + b.attempts.length, 0);
-  const validations = bexValidations + student.missions.length;
+  const bilans = bilanBonus(student, period);
+  const validations = bexValidations + student.missions.length + bilans;
   const bexDiff = student.bex.filter((b) => b.attempts.length > 0).length;
 
   return {
@@ -141,6 +174,7 @@ export function countersAt(student, cutoff = null) {
     depassements: student.depassements.length,
     bexValidations,
     missions: student.missions.length,
+    bilans,
   };
 }
 
@@ -212,7 +246,7 @@ export function meetsLevel(level, counters, thresholdsForPeriod, context = {}) {
  * l'examen de juin.
  */
 export function evaluate(student, thresholdsForPeriod, context = {}) {
-  const counters = context.counters || countersAt(student, context.cutoff);
+  const counters = context.counters || countersAt(student, context.cutoff, context.period);
   const socleMissing = missingSocle(student, context.socle || []);
   const ctx = { ...context, socleMissing, counters };
 
@@ -236,7 +270,7 @@ export function evaluate(student, thresholdsForPeriod, context = {}) {
  * jamais de dénominateur : un élève absent n'a pas pu faire le travail.
  */
 export function gapTo(target, student, thresholdsForPeriod, context = {}) {
-  const counters = context.counters || countersAt(student, context.cutoff);
+  const counters = context.counters || countersAt(student, context.cutoff, context.period);
   const socleMissing = missingSocle(student, context.socle || []);
   const result = meetsLevel(target, counters, thresholdsForPeriod, {
     ...context,

@@ -26,6 +26,7 @@ export function studentFromCounters(row) {
     })),
     missions: Array.from({ length: row.missions || 0 }, () => ({})),
     depassements: Array.from({ length: row.depassements || 0 }, () => ({})),
+    bilans: Array.isArray(row.bilans) ? row.bilans : [],
     examLevel: row.exam_level || null,
   };
 }

@@ -324,6 +324,73 @@ function findExamColumn(rows, block) {
   return { col: -1, legacyName: false };
 }
 
+// ------------------------------------------------------------- bilans
+
+/**
+ * Note globale d'un bilan (colonne « Tot »). « TI » (très insuffisant) est
+ * ramené à « I » DÈS LA LECTURE : il ne doit jamais apparaitre chez l'élève,
+ * ni même être stocké en base (lisible avec la clé publique).
+ */
+export function parseBilanTotal(raw) {
+  const t = norm(raw);
+  if (!t || t === '0') return null;
+  if (t === 'ti' || t.startsWith('tres insuffisant')) return 'I';
+  if (t === 'abs' || t === 'ab' || t.startsWith('absent')) return 'abs';
+  if (t.startsWith('non rendu')) return 'nr';
+  return parseLevelValue(raw);
+}
+
+/** résultat d'une question de bilan (A, ECA, NA…), « TI » jamais conservé */
+function parseBilanDetail(raw) {
+  const t = norm(raw);
+  if (!t || t === '0') return null;
+  if (t === 'ti' || t.startsWith('tres insuffisant')) return 'I';
+  if (t === 'abs' || t === 'ab' || t.startsWith('absent')) return 'abs';
+  return String(raw).trim();
+}
+
+/**
+ * Blocs « Bilan 1 », « Bilan 2 » : titres côte à côte sur une même ligne,
+ * sous-en-têtes juste en dessous. Les colonnes CHANGENT d'un groupe à l'autre
+ * et d'un bilan à l'autre : tout est repéré par le texte des en-têtes.
+ *   - « BX1 », « BEX4 »… → résultat par savoir-faire (affiché tel quel) ;
+ *   - « Tot »           → note globale du bilan (I/JS/S/B/TB) ;
+ *   - « S », « S5 »…, « D+ » et le reste → ignorés (plus de savoirs dans les
+ *     bilans ; une BEX réussie au bilan est déjà recopiée à la main dans le
+ *     bloc SAVOIR-FAIRE, elle n'est donc JAMAIS recomptée d'ici).
+ * Un « bilan n°1 » sans ces en-têtes (simple note dans une marge) est ignoré.
+ */
+function findBilanBlocks(rows) {
+  const titles = [];
+  rows.forEach((row, r) => {
+    (row || []).forEach((v, c) => {
+      const m = norm(v).match(/^bilan\s*(?:n\s*°?\s*)?([123])$/);
+      if (m && c >= 2) titles.push({ number: +m[1], row: r, col: c });
+    });
+  });
+
+  const blocks = [];
+  titles.forEach((t) => {
+    const sameRow = titles.filter((o) => o.row === t.row && o.col > t.col).map((o) => o.col);
+    const header = rows[t.row + 1] || [];
+    const end = sameRow.length ? Math.min(...sameRow) - 1 : Math.max(header.length - 1, t.col);
+
+    const details = [];
+    let totCol = -1;
+    for (let c = t.col; c <= end; c++) {
+      const h = norm(header[c]);
+      if (!h) continue;
+      if (h.startsWith('tot')) totCol = c;
+      else if (/^b(e)?x\s*\d+$/.test(h)) details.push({ label: String(header[c]).trim(), col: c });
+    }
+    if (totCol < 0 && !details.length) return;
+    if (blocks.some((b) => b.number === t.number)) return; // un seul bloc par numéro
+    blocks.push({ number: t.number, headerRow: t.row + 1, totCol, details });
+  });
+
+  return blocks.sort((a, b) => a.number - b.number);
+}
+
 // --------------------------------------------------- feuille « Liste »
 
 const LIST_SECTIONS = [
@@ -627,6 +694,7 @@ export function parseCourseSheet(sheetName, rows, options = {}) {
       bex: [],
       missions: [],
       depassements: [],
+      bilans: [],
       examLevel: null,
     };
     students.push(student);
@@ -724,7 +792,30 @@ export function parseCourseSheet(sheetName, rows, options = {}) {
     );
   }
 
-  // --- compteurs dérivés
+  // --- bilans : lignes d'élèves retrouvées par nom + prénom sous les en-têtes
+  const bilanBlocks = findBilanBlocks(rows);
+  bilanBlocks.forEach((b) => {
+    const rowsByKey = new Map();
+    for (let r = b.headerRow + 1; r < rows.length; r++) {
+      const last = cell(rows, r, rosterBlock.cols.lastName);
+      const first = cell(rows, r, rosterBlock.cols.firstName);
+      if (isBlank(last) && isBlank(first)) break;
+      rowsByKey.set(studentKey(last, first), r);
+    }
+    students.forEach((s) => {
+      const r = rowsByKey.get(s.key);
+      if (r === undefined) return;
+      const tot = b.totCol >= 0 ? parseBilanTotal(cell(rows, r, b.totCol)) : null;
+      const details = b.details
+        .map((d) => ({ label: d.label, value: parseBilanDetail(cell(rows, r, d.col)) }))
+        .filter((d) => d.value !== null);
+      if (tot === null && !details.length) return; // pas encore passé / corrigé
+      s.bilans.push({ number: b.number, tot, details });
+    });
+  });
+
+  // --- compteurs dérivés (sans le bonus des bilans, qui dépend de la période :
+  // voir countersAt dans rules.js)
   students.forEach((s) => {
     const bexValidations = s.bex.reduce((n, b) => n + b.attempts.length, 0);
     s.counters.bexDiff = s.bex.filter((b) => b.attempts.length > 0).length;
@@ -757,6 +848,11 @@ export function parseCourseSheet(sheetName, rows, options = {}) {
       bexGroups: bexGroups.map((g) => g.label),
       missionGroups: missionGroups.map((g) => g.label),
       depassementGroups: depGroups.map((g) => g.label),
+      bilans: bilanBlocks.map((b) => ({
+        number: b.number,
+        hasTotal: b.totCol >= 0,
+        details: b.details.map((d) => d.label),
+      })),
       hasClassColumn: rosterBlock.cols.class >= 0,
       examColumn: exam.col >= 0 ? exam.col : null,
     },

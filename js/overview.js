@@ -16,6 +16,8 @@ import {
   paceGapTo,
   onlyDlLeft,
   dlEncouragement,
+  bilanPassed,
+  bilanPeriod,
 } from './rules.js';
 
 function fill(template, values) {
@@ -47,13 +49,13 @@ export function renderCourses(box, courses, { advice, onlyBehind = false } = {})
       '<thead><tr><th>Élève</th><th>Classe</th>' +
       COUNTERS.map((k) => `<th class="num">${shortLabel(k)}</th>`).join('') +
       pastPeriods.map((p) => `<th>B${p}</th>`).join('') +
-      '<th>Niveau</th><th>Objectif</th><th>Conseil affiché</th><th>Dernière connexion</th><th></th></tr></thead>';
+      '<th>Bilans</th><th>Niveau</th><th>Objectif</th><th>Conseil affiché</th><th>Dernière connexion</th><th></th></tr></thead>';
 
     const body = document.createElement('tbody');
     let shown = 0;
 
     course.rows.forEach((entry) => {
-      const counters = countersAt(entry.student_model);
+      const counters = countersAt(entry.student_model, null, period);
       const context = {
         socle: socleForPeriod(course.socle, period),
         examLevel: entry.student_model.examLevel,
@@ -140,6 +142,7 @@ export function renderCourses(box, courses, { advice, onlyBehind = false } = {})
         `<td>${escape(entry.student.class_name || '—')}</td>` +
         COUNTERS.map(counterCell).join('') +
         pastPeriods.map((p) => bulletinCell(entry.snapshots.find((s) => s.period === p))).join('') +
+        bilansCell(entry.student_model, period) +
         `<td><span class="pill ${assessment.level}">${LEVEL_LABELS[assessment.level]}</span></td>` +
         `<td>${entry.target ? LEVEL_LABELS[entry.target] : '—'}</td>` +
         `<td class="advice-cell" title="${escape(adviceText)}"><code>${escape(adviceKeyShown)}</code></td>` +
@@ -177,7 +180,8 @@ function bulletinCell(snapshot) {
     `DL : ${snapshot.dl ?? 0}`,
     `Quiz : ${snapshot.quiz ?? 0}`,
     `Validations : ${snapshot.validations ?? 0}` +
-      (detail.missions ? ` (dont ${detail.missions} mission${detail.missions > 1 ? 's' : ''})` : ''),
+      (detail.missions ? ` (dont ${detail.missions} mission${detail.missions > 1 ? 's' : ''})` : '') +
+      (detail.bilans ? ` (dont ${detail.bilans} bilan${detail.bilans > 1 ? 's' : ''} réussi${detail.bilans > 1 ? 's' : ''})` : ''),
     `BEX différentes : ${snapshot.bex_diff ?? 0}`,
     `Dépassements : ${snapshot.depassements ?? 0}`,
   ];
@@ -195,6 +199,37 @@ function bulletinCell(snapshot) {
   return (
     `<td class="advice-cell" title="${escape(lines.join('\n'))}">` +
     `<span class="pill ${snapshot.level}">${LEVEL_LABELS[snapshot.level] ?? snapshot.level}</span></td>`
+  );
+}
+
+/**
+ * Résultats des bilans : « B1 S » en pastille, le détail au survol. Un bilan
+ * réussi qui ne compte pas encore (période pas atteinte) est signalé.
+ */
+function bilansCell(student, period) {
+  const bilans = [...(student.bilans || [])].sort((a, b) => a.number - b.number);
+  if (!bilans.length) return '<td class="muted">—</td>';
+  return (
+    '<td>' +
+    bilans
+      .map((b) => {
+        const lines = [`Bilan ${b.number} : ${b.tot === 'abs' ? 'absent' : b.tot === 'nr' ? 'non rendu' : LEVEL_LABELS[b.tot] || 'pas de note'}`];
+        (b.details || []).forEach((d) => lines.push(`${d.label} : ${d.value}`));
+        if (bilanPassed(b)) {
+          lines.push(
+            bilanPeriod(b.number) <= period
+              ? '+1 validation'
+              : `+1 validation à partir de la P${bilanPeriod(b.number)}`
+          );
+        }
+        const level = LEVEL_LABELS[b.tot] ? b.tot : '';
+        return (
+          `<span class="pill ${level}" title="${escape(lines.join('\n'))}">` +
+          `B${b.number} ${{ I: 'Insuf.', nr: 'non rendu' }[b.tot] || b.tot || '?'}</span>`
+        );
+      })
+      .join(' ') +
+    '</td>'
   );
 }
 

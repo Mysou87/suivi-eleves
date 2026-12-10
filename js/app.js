@@ -36,6 +36,8 @@ import {
   onlyDlLeft,
   dlEncouragement,
   DEFAULT_ADVICE,
+  bilanPassed,
+  bilanPeriod,
 } from './rules.js';
 import { initSurveys } from './student-survey.js';
 
@@ -78,6 +80,17 @@ const DEMO_ROW = {
   missions: 1,
   depassements: 0,
   exam_level: null,
+  bilans: [
+    {
+      number: 1,
+      tot: 'JS',
+      details: [
+        { label: 'BX1', value: 'A' },
+        { label: 'BX2', value: 'ECA' },
+        { label: 'BX3', value: 'NA' },
+      ],
+    },
+  ],
 };
 
 const state = {
@@ -286,7 +299,7 @@ async function renderCourse() {
     return;
   }
 
-  const counters = countersAt(course.student);
+  const counters = countersAt(course.student, null, course.period);
   const context = {
     socle: socleForPeriod(course.socle, course.period),
     examLevel: course.student.examLevel,
@@ -299,6 +312,7 @@ async function renderCourse() {
   renderGauges(levels, counters, target);
   renderGap(course, levels, counters, context, target, assessment);
   renderBex(course);
+  renderBilans(course);
   await renderHistory(course);
   await renderSnapshots(course);
 
@@ -480,6 +494,80 @@ function renderBex(course) {
     row.append(name, dots);
     box.append(row);
   });
+}
+
+/**
+ * Résultats des bilans et de l'examen. Un bilan raté s'affiche toujours
+ * « Insuffisant », jamais plus dur (« TI » n'existe déjà plus en base).
+ */
+function renderBilans(course) {
+  const card = $('bilans-card');
+  const box = $('bilans');
+  box.innerHTML = '';
+
+  const bilans = [...(course.student.bilans || [])].sort((a, b) => a.number - b.number);
+  const exam = course.student.examLevel;
+  if (!bilans.length && !exam) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+
+  const resultText = (tot) =>
+    tot === 'abs' ? 'Absent' : tot === 'nr' ? 'Non rendu' : LEVEL_LABELS[tot] ? LEVEL_LABELS[tot] : 'Pas encore de note';
+  let legend = false;
+
+  const addRow = (title, tot, details = [], note = '') => {
+    const block = document.createElement('div');
+    block.className = 'bilan';
+
+    const head = document.createElement('div');
+    head.className = 'bilan-head';
+    const name = document.createElement('strong');
+    name.textContent = title;
+    const result = document.createElement('span');
+    result.className = `bilan-result ${bilanPassed({ tot }) ? 'passed' : tot === 'I' ? 'failed' : ''}`;
+    result.textContent = resultText(tot);
+    head.append(name, result);
+    block.append(head);
+
+    if (details.length) {
+      const list = document.createElement('div');
+      list.className = 'bilan-details';
+      details.forEach((d) => {
+        const chip = document.createElement('span');
+        chip.className = 'bilan-chip';
+        const value = d.value === 'abs' ? 'absent' : d.value === 'I' ? 'insuffisant' : d.value;
+        if (/^(a|eca|na)$/i.test(value)) legend = true;
+        chip.textContent = `${d.label} : ${value}`;
+        list.append(chip);
+      });
+      block.append(list);
+    }
+
+    if (note) {
+      const p = document.createElement('p');
+      p.className = 'bilan-note';
+      p.textContent = note;
+      block.append(p);
+    }
+    box.append(block);
+  };
+
+  bilans.forEach((b) => {
+    let note = '';
+    if (bilanPassed(b)) {
+      const from = bilanPeriod(b.number);
+      note =
+        course.period >= from
+          ? 'Bilan réussi : il compte comme 1 validation en plus.'
+          : `Bilan réussi : il comptera comme 1 validation en plus à partir de la période ${from}.`;
+    }
+    addRow(`Bilan ${b.number}`, b.tot, b.details || [], note);
+  });
+  if (exam) addRow('Examen', exam);
+
+  $('bilans-legend').hidden = !legend;
 }
 
 async function renderHistory(course) {
