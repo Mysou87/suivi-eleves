@@ -226,7 +226,7 @@ function bilansCell(student, period) {
         const level = b.tot === 'AB' ? 'S' : LEVEL_LABELS[b.tot] ? b.tot : '';
         return (
           `<span class="pill ${level}" title="${escape(lines.join('\n'))}">` +
-          `B${b.number} ${{ I: 'Insuf.', nr: 'non rendu' }[b.tot] || b.tot || '?'}</span>`
+          `${{ I: 'Insuf.', nr: 'non rendu' }[b.tot] || b.tot || '?'}</span>`
         );
       })
       .join(' ') +
