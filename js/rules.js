@@ -127,9 +127,15 @@ export function bilanPeriod(number) {
   return BILAN_PERIOD[number] ?? 3;
 }
 
-/** bilan réussi = note globale de JS à TB */
+/**
+ * Libellés des notes de bilan : l'échelle habituelle, plus « Assez bien »
+ * (AB, entre S et B), utilisée dans les bilans seulement.
+ */
+export const BILAN_LABELS = { ...LEVEL_LABELS, AB: 'Assez bien', abs: 'Absent', nr: 'Non rendu' };
+
+/** bilan réussi = note globale de JS à TB (Assez bien compris) */
 export function bilanPassed(bilan) {
-  return LEVELS.includes(bilan?.tot);
+  return LEVELS.includes(bilan?.tot) || bilan?.tot === 'AB';
 }
 
 /**

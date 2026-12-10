@@ -38,6 +38,7 @@ import {
   DEFAULT_ADVICE,
   bilanPassed,
   bilanPeriod,
+  BILAN_LABELS,
 } from './rules.js';
 import { initSurveys } from './student-survey.js';
 
@@ -514,7 +515,7 @@ function renderBilans(course) {
   card.hidden = false;
 
   const resultText = (tot) =>
-    tot === 'abs' ? 'Absent' : tot === 'nr' ? 'Non rendu' : LEVEL_LABELS[tot] ? LEVEL_LABELS[tot] : 'Pas encore de note';
+    BILAN_LABELS[tot] || 'Pas encore de note';
   let legend = false;
 
   const addRow = (title, tot, details = [], note = '') => {

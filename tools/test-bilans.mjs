@@ -54,6 +54,9 @@ check('bilan 2 vide (0) : pas de bilan 2', by('Dupont').bilans.some((b) => b.num
 
 check('parseBilanTotal « Très insuffisant »', parseBilanTotal('Très insuffisant'), 'I');
 check('parseBilanTotal « TB »', parseBilanTotal('TB'), 'TB');
+check('« AB » = Assez bien, pas absent', parseBilanTotal('AB'), 'AB');
+check('« abs » = absent', parseBilanTotal('abs'), 'abs');
+check('Assez bien : réussi', bilanPassed({ tot: 'AB' }), true);
 check('parseBilanTotal « non rendu »', parseBilanTotal('non rendu'), 'nr');
 check('non rendu : pas réussi', bilanPassed({ tot: 'nr' }), false);
 check('réussi dès JS', bilanPassed({ tot: 'JS' }), true);
@@ -91,7 +94,7 @@ if (!process.argv.includes('--fictif') && existsSync(WORKBOOK_PATH)) {
   }));
   const result = parseWorkbook(sheets, { startYear: SCHOOL_YEAR_START });
   console.log('\nClasseur réel (lecture seule) :');
-  const allowed = new Set(['I', 'JS', 'S', 'B', 'TB', 'abs', 'nr', null]);
+  const allowed = new Set(['I', 'JS', 'S', 'AB', 'B', 'TB', 'abs', 'nr', null]);
   result.groups.forEach((g) => {
     const graded = g.students.filter((s) => s.bilans.length);
     const passed = g.students.filter((s) => s.bilans.some(bilanPassed)).length;

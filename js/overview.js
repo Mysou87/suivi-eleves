@@ -18,6 +18,7 @@ import {
   dlEncouragement,
   bilanPassed,
   bilanPeriod,
+  BILAN_LABELS,
 } from './rules.js';
 
 function fill(template, values) {
@@ -213,7 +214,7 @@ function bilansCell(student, period) {
     '<td>' +
     bilans
       .map((b) => {
-        const lines = [`Bilan ${b.number} : ${b.tot === 'abs' ? 'absent' : b.tot === 'nr' ? 'non rendu' : LEVEL_LABELS[b.tot] || 'pas de note'}`];
+        const lines = [`Bilan ${b.number} : ${BILAN_LABELS[b.tot] || 'pas de note'}`];
         (b.details || []).forEach((d) => lines.push(`${d.label} : ${d.value}`));
         if (bilanPassed(b)) {
           lines.push(
@@ -222,7 +223,7 @@ function bilansCell(student, period) {
               : `+1 validation à partir de la P${bilanPeriod(b.number)}`
           );
         }
-        const level = LEVEL_LABELS[b.tot] ? b.tot : '';
+        const level = b.tot === 'AB' ? 'S' : LEVEL_LABELS[b.tot] ? b.tot : '';
         return (
           `<span class="pill ${level}" title="${escape(lines.join('\n'))}">` +
           `B${b.number} ${{ I: 'Insuf.', nr: 'non rendu' }[b.tot] || b.tot || '?'}</span>`

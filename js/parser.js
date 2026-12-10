@@ -335,7 +335,9 @@ export function parseBilanTotal(raw) {
   const t = norm(raw);
   if (!t || t === '0') return null;
   if (t === 'ti' || t.startsWith('tres insuffisant')) return 'I';
-  if (t === 'abs' || t === 'ab' || t.startsWith('absent')) return 'abs';
+  // « AB » = Assez bien (PAS absent : l'absence s'écrit « abs »).
+  if (t === 'ab' || t.startsWith('assez bien')) return 'AB';
+  if (t === 'abs' || t.startsWith('absent')) return 'abs';
   if (t.startsWith('non rendu')) return 'nr';
   return parseLevelValue(raw);
 }
@@ -349,7 +351,7 @@ function parseBilanDetail(raw) {
   const t = norm(raw);
   if (!t || t === '0' || t === 'ae') return null;
   if (t === 'ti' || t.startsWith('tres insuffisant')) return 'I';
-  if (t === 'abs' || t === 'ab' || t.startsWith('absent')) return 'abs';
+  if (t === 'abs' || t.startsWith('absent')) return 'abs';
   return String(raw).trim();
 }
 
