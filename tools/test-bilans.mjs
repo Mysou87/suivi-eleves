@@ -23,12 +23,14 @@ const rows = [
   ['A', 'Dupont', 'Jean', '', 'x', ''],
   ['B', 'Martin', 'Léa *', '', 'x', 'x'],
   ['C', 'Absent', 'Paul', '', '', ''],
+  ['D', 'Erreur', 'Zoé', '', 'x', ''],
   [],
   ['', '', '', '', 'Bilan 1', '', '', '', '', '', '', 'Bilan 2'],
   ['', '', '', '', 'S', 'BX1', 'BX2', 'D+', 'Tot', '', '', 'S5', 'BEX2'],
   // ordre différent du bloc DL : retrouvé par nom + prénom
   ['B', 'Martin', 'Léa', '', 'A', 'A', 'ECA', '1', 'TI', '', '', 'A', ''],
   ['A', 'Dupont', 'Jean', '', '', 'ECA', 'ECA', '', 'JS', '', '', '0', '0'],
+  ['D', 'Erreur', 'Zoé', '', '', 'AE', 'A', '', 'S'],
   ['C', 'Absent', 'Paul', '', '', '', '', '', 'abs'],
   [],
   ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'bilan n°1'],
@@ -46,6 +48,7 @@ check('Dupont : bilan 1 JS, détails lus', by('Dupont').bilans, [
 ]);
 check('Martin : « TI » ramené à « I »', by('Martin').bilans[0].tot, 'I');
 check('aucun « TI » nulle part', JSON.stringify(parsed.students).includes('"TI"'), false);
+check('« AE » (analyse d\'erreur) : case laissée vide', by('Erreur').bilans[0].details, [{ label: 'BX2', value: 'A' }]);
 check('Absent : noté « abs »', by('Absent').bilans, [{ number: 1, tot: 'abs', details: [] }]);
 check('bilan 2 vide (0) : pas de bilan 2', by('Dupont').bilans.some((b) => b.number === 2), false);
 

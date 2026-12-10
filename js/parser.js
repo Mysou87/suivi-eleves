@@ -340,10 +340,14 @@ export function parseBilanTotal(raw) {
   return parseLevelValue(raw);
 }
 
-/** résultat d'une question de bilan (A, ECA, NA…), « TI » jamais conservé */
+/**
+ * Résultat d'une question de bilan (A, ECA, NA…), « TI » jamais conservé.
+ * « AE » (analyse d'erreur) = simple pense-bête de Laureline, en attente de
+ * la copie corrigée (qui pourra devenir « A ») : traité comme une case vide.
+ */
 function parseBilanDetail(raw) {
   const t = norm(raw);
-  if (!t || t === '0') return null;
+  if (!t || t === '0' || t === 'ae') return null;
   if (t === 'ti' || t.startsWith('tres insuffisant')) return 'I';
   if (t === 'abs' || t === 'ab' || t.startsWith('absent')) return 'abs';
   return String(raw).trim();
