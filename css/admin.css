@@ -1,6 +1,10 @@
 /* Complément de style pour le panneau d'administration. */
 
+/* Tableau de bord : toute la largeur de l'écran, pour voir toutes les
+   colonnes sans défiler vers la droite. */
 .screen.wide { max-width: 64rem; }
+#admin.screen.wide,
+#viewer.screen.wide { max-width: none; }
 
 .panel { margin-bottom: 1rem; }
 
@@ -30,7 +34,7 @@ table {
 
 th, td {
   text-align: left;
-  padding: .4rem .5rem;
+  padding: .35rem .4rem;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -60,7 +64,7 @@ td.num.late { background: #fbeae5; color: #a33f2a; }
 .pill.B { background: #e8f2ea; border-color: #c2ddc9; }
 .pill.TB { background: #dcecdf; border-color: #a9cdb3; }
 
-.flag { color: var(--warn); font-size: .8rem; }
+.flag { color: var(--warn); font-size: .8rem; white-space: normal; }
 
 .freshness { font-size: .9rem; margin: 0 0 .75rem; }
 

@@ -50,7 +50,7 @@ export function renderCourses(box, courses, { advice, onlyBehind = false } = {})
       '<thead><tr><th>Élève</th><th>Classe</th>' +
       COUNTERS.map((k) => `<th class="num">${shortLabel(k)}</th>`).join('') +
       pastPeriods.map((p) => `<th>B${p}</th>`).join('') +
-      '<th>Bilans</th><th>Niveau</th><th>Objectif</th><th>Conseil affiché</th><th>Dernière connexion</th><th></th></tr></thead>';
+      '<th>Bilans</th><th>Niveau</th><th>Objectif</th><th>Conseil</th><th>Connexion</th><th></th></tr></thead>';
 
     const body = document.createElement('tbody');
     let shown = 0;
@@ -147,7 +147,7 @@ export function renderCourses(box, courses, { advice, onlyBehind = false } = {})
         `<td><span class="pill ${assessment.level}">${LEVEL_LABELS[assessment.level]}</span></td>` +
         `<td>${entry.target ? LEVEL_LABELS[entry.target] : '—'}</td>` +
         `<td class="advice-cell" title="${escape(adviceText)}"><code>${escape(adviceKeyShown)}</code></td>` +
-        `<td>${entry.lastSeen ? formatWhen(entry.lastSeen) : 'jamais'}</td>` +
+        `<td>${entry.lastSeen ? formatShort(entry.lastSeen) : 'jamais'}</td>` +
         `<td class="flag">${missionsHeavy ? 'surtout des missions' : ''}` +
         `${assessment.pendingExam ? ' examen attendu' : ''}</td>`;
       body.append(row);
@@ -272,6 +272,13 @@ export function formatWhen(iso) {
   if (daysAgo === 0) return `aujourd'hui à ${time}`;
   if (daysAgo === 1) return `hier à ${time}`;
   return `le ${formatDate(iso)} à ${time}`;
+}
+
+/** « 10/12 14:05 » : date courte et numérique, pour les colonnes du tableau */
+export function formatShort(iso) {
+  const d = new Date(iso);
+  const two = (n) => String(n).padStart(2, '0');
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)} ${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
 export function formatDate(value) {
